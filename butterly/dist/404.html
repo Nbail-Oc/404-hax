@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174bc6">
+  <meta name="robots" content="noindex">
+  <title>404 · Wrong tin | Butterly</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/assets/fonts/SourGummy-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/butterly-tin.glb" as="fetch" crossorigin>
+  <script type="importmap">
+    {"imports":{"three":"/assets/vendor/three.module.js","three/addons/":"/assets/vendor/addons/"}}
+  </script>
+  <style>
+    @font-face{font-family:Sour Gummy;src:url('/assets/fonts/SourGummy-900.woff2') format('woff2');font-weight:900;font-display:swap}
+    @font-face{font-family:Kaushan Script;src:url('/assets/fonts/KaushanScript-400.woff2') format('woff2');font-display:swap}
+    @font-face{font-family:DM Sans;src:url('/assets/fonts/DMSans-var.woff2') format('woff2');font-weight:400 700;font-display:swap}
+    :root{
+      --ink:#071a4d;--paper:#fff9ee;--butter:#ffcf78;
+      --display:'Sour Gummy',system-ui,sans-serif;
+      color:#fff;background:#174bc6;font-family:'DM Sans',system-ui,sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    body{
+      min-height:100svh;margin:0;isolation:isolate;position:relative;
+      background:radial-gradient(ellipse at 50% 40%,#3274ec 0%,#1b56d4 43%,transparent 77%),
+        linear-gradient(105deg,#153fae,#1751cb 46%,#143eaa);
+    }
+    a{color:inherit;text-decoration:none}
+    a,button{-webkit-tap-highlight-color:transparent}
+    :focus-visible{outline:3px solid #ffdfa4;outline-offset:5px}
+    .skip{position:absolute;top:6px;left:6px;translate:0 -150%}
+    .skip:focus{translate:none;z-index:2}
+    .header{
+      display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+      padding:clamp(18px,3.8vh,38px) clamp(16px,4vw,70px) 0;
+    }
+    .logo{position:relative;justify-self:start;font:clamp(25px,3.5vw,52px)/1 'Kaushan Script',cursive}
+    .logo svg{display:block;position:absolute;left:4%;bottom:-.22em;width:96%;height:.24em;fill:currentColor}
+    .nav{display:flex;align-items:center;gap:clamp(5px,1vw,14px)}
+    .pill{
+      display:inline-flex;align-items:center;justify-content:center;gap:.65em;border:0;
+      padding:.62em 1.22em;border-radius:100vmax;white-space:nowrap;
+      font:900 clamp(14px,1.43vw,22px)/1 var(--display);min-height:44px;
+    }
+    .white{color:var(--ink);background:white}
+    .dark{color:white;background:var(--ink)}
+    .shop{justify-self:end;border:1px solid #ffffff8c;padding-inline:1.25em}
+    main{max-width:1440px;margin:auto;padding:clamp(12px,2.35vh,24px) 16px clamp(90px,10vh,120px);text-align:center}
+    .scene{
+      position:relative;width:min(100%,1160px);height:clamp(246px,50vh,510px);margin:0 auto;
+      container-type:inline-size;isolation:isolate;
+    }
+    .ground{
+      position:absolute;left:6%;right:6%;bottom:3%;height:12%;border-radius:50%;
+      background:radial-gradient(ellipse,#082d8f9e 0%,#082d8f45 40%,transparent 72%);filter:blur(8px);
+    }
+    .digit{
+      position:absolute;bottom:1%;font:900 min(34cqw,47vh)/.88 var(--display);
+      color:#fff;text-shadow:0 .015em .01em #c7d7f7,0 .047em .07em #0727768f;
+    }
+    .digit:first-of-type{left:8%}
+    .digit:nth-of-type(2){right:8%}
+    .tin{
+      position:absolute;z-index:1;left:50%;bottom:-6%;translate:-50% 0;
+      width:min(62cqw,65vh);height:auto;aspect-ratio:1;filter:drop-shadow(0 17px 13px #082a7ba1);
+      transform-origin:50% 70%;
+    }
+    .tin canvas,.tin img{display:block;width:100%;height:100%}
+    .tin canvas{visibility:hidden;pointer-events:none}
+    .tin[data-model=ready] canvas{visibility:visible}
+    .tin img{position:absolute;inset:0}
+    .tin img[hidden]{display:none}
+    .tin-control{
+      position:absolute;inset:20% 12% 6%;width:auto;padding:0;border:0;border-radius:20px;
+      background:transparent;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .tin-control[data-dragging]{cursor:grabbing}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .cookie{
+      position:absolute;z-index:2;width:min(15cqw,18vh);aspect-ratio:1;
+      background:url('/assets/cookies.webp') no-repeat;background-size:200% 200%;
+      filter:drop-shadow(0 10px 12px #082d8f80);pointer-events:none;
+    }
+    .swirl{left:22%;top:0;rotate:-17deg}
+    .pretzel{left:0;bottom:-1%;background-position:100% 100%;rotate:-14deg}
+    .round{right:0;bottom:-1%;background-position:0 100%;rotate:8deg}
+    .message{position:relative;z-index:2}
+    h1{
+      margin:0;font:900 clamp(43px,min(7vw,10vh),108px)/.98 var(--display);
+      letter-spacing:-.017em;text-wrap:balance;
+    }
+    .message p{margin:.66em 0 0;font-size:clamp(16px,2vw,27px);line-height:1.35;text-wrap:balance}
+    .recovery{display:flex;justify-content:center;align-items:flex-start;gap:clamp(9px,1.5vw,24px);margin-top:clamp(20px,3.1vh,33px)}
+    .recovery .pill{min-width:clamp(135px,16vw,245px);min-height:clamp(48px,7vh,70px)}
+    .lift{background:var(--butter);color:var(--ink);cursor:pointer}
+    .lift:disabled{cursor:progress}
+    .zoom-screen{
+      position:fixed;z-index:20;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;
+    }
+    .zoom-screen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .entry-status{
+      position:fixed;z-index:21;bottom:24px;left:50%;translate:-50% 0;
+      padding:10px 16px;border-radius:999px;background:#071a4d;color:white;
+      text-align:center;width:max-content;max-width:calc(100% - 32px);margin:0;
+    }
+    body:has(#tin-world[open]),body.entering-world{overflow:hidden}
+    #tin-world{
+      width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;
+      overflow:hidden;color:#fff;background:#142344;
+    }
+    #tin-world::backdrop{background:#142344}
+    .world-stage,.world-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+    .world-stage{touch-action:none;cursor:crosshair}
+    .world-stage:focus-visible{outline-offset:-4px}
+    .world-bar,.world-hint,.world-pad{position:absolute}
+    .world-bar{
+      top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+      padding:clamp(14px,3vw,32px);pointer-events:none;
+      background:linear-gradient(#071a4da8,transparent);
+    }
+    .world-bar h2{margin:0;font:900 clamp(24px,4vw,42px)/1 var(--display);text-shadow:0 2px 8px #071a4d}
+    .world-bar form{pointer-events:auto}
+    .world-bar button{cursor:pointer;font-size:16px}
+    .world-hint{
+      bottom:16px;padding:7px 11px;border-radius:999px;margin:0;
+      color:#fff;background:#071a4de8;font-size:13px;
+    }
+    .world-hint{left:16px}
+    .world-hint span + span{display:none}
+    .world-pad{display:none;bottom:58px;left:16px;grid-template-columns:repeat(3,44px);gap:5px}
+    .world-pad button{
+      height:44px;border:1px solid #ffffff9c;border-radius:12px;touch-action:none;
+      background:#071a4de8;color:white;font:700 20px 'DM Sans',sans-serif;
+    }
+    .world-pad button:active{background:#174bc6}
+    .world-pad button:first-child{grid-column:2}
+    .world-pad button:nth-child(2){grid-column:1}
+    .world-pad [data-key=jump]{grid-area:1/3;font-size:10px;letter-spacing:.04em}
+    @media(pointer:coarse){
+      #tin-world[data-ready] .world-pad{display:grid}
+      .world-hint span:first-child{display:none}
+      .world-hint span + span{display:inline}
+    }
+    @media(max-width:1350px){
+    }
+    .wave{position:absolute;z-index:-1;bottom:0;left:0;width:100%;height:min(9vh,88px);pointer-events:none}
+    @media(prefers-reduced-motion:no-preference){
+      .pill{transition:scale .24s ease,background-color .24s ease}
+      .pill:hover{scale:1.04}
+    }
+    @media(max-width:600px){
+      .header{grid-template-columns:1fr auto;gap:8px;padding-inline:14px}
+      .shop{display:none}
+      .nav .pill{padding-inline:.72em;min-height:40px}
+      main{padding-top:clamp(24px,6.4vh,60px);padding-inline:12px}
+      .scene{height:clamp(173px,60vw,340px)}
+      .tin{width:61cqw;bottom:-9%}
+      .digit{font-size:37cqw;bottom:3%}
+      .digit:first-of-type{left:3%}
+      .digit:nth-of-type(2){right:3%}
+      .cookie{width:16cqw}
+      .pretzel,.round{bottom:-4%}
+      .message{margin-top:clamp(14px,4vh,34px)}
+      .recovery{flex-wrap:wrap}
+    }
+  </style>
+</head>
+<body>
+  <a class="pill white skip" href="#message">Skip to the error</a>
+  <header class="header">
+    <a class="logo" href="/" aria-label="Butterly home">Butterly<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C60 3 120 2 198 6 C140 5 70 7 6 13 Z"/></svg></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="pill white" href="/#s2">Products</a>
+      <a class="pill dark" href="/ghost">Ghost</a>
+      <a class="pill" href="/deep/lost/page">/deep</a>
+    </nav>
+    <a class="pill shop" href="/#hero">Shop</a>
+  </header>
+  <main>
+    <div class="scene">
+      <div class="ground"></div>
+      <span class="digit" aria-hidden="true">4</span>
+      <div class="tin">
+        <canvas width="512" height="512" aria-hidden="true"></canvas>
+        <img alt="" hidden>
+        <button type="button" class="tin-control" aria-label="Rotate the 3D cookie tin" aria-describedby="tin-help" hidden></button>
+      </div>
+      <span class="digit" aria-hidden="true">4</span>
+      <div class="cookie swirl"></div>
+      <div class="cookie pretzel"></div>
+      <div class="cookie round"></div>
+    </div>
+    <span id="tin-help" class="sr-only">Drag to rotate, or use the arrow keys and Q or E.</span>
+    <div class="message" id="message" tabindex="-1">
+      <h1><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">404. </span>Oops. Wrong tin.</h1>
+      <p>We couldn’t find that page. It’s off the shelf.</p>
+    </div>
+    <div class="recovery">
+      <a class="pill white" href="/">Back Home</a>
+      <button type="button" class="pill lift" id="explore-tin" aria-haspopup="dialog">Explore Tin</button>
+    </div>
+  </main>
+  <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29C154 30 239 82 390 82c204 0 326-29 497-31 202-3 411 12 553-22v61H0Z" fill="#f4efe4"/></svg>
+  <div class="zoom-screen" hidden>
+  </div>
+  <p class="entry-status" id="entry-status" role="status" hidden></p>
+  <dialog id="tin-world" aria-labelledby="world-title">
+    <div class="world-stage" tabindex="0" aria-label="Butterly world" aria-describedby="world-hint">
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="world-bar">
+      <h2 id="world-title">Inside the tin</h2>
+      <form method="dialog"><button class="pill white">Exit to 404</button></form>
+    </div>
+    <p class="world-hint" id="world-hint" hidden><span>WASD to walk · Shift to run · Space to jump · Move mouse to look · Click to lock</span><span>Arrows to walk · Jump to hop · Swipe to look</span></p>
+    <div class="world-pad" aria-label="Movement controls">
+      <button type="button" data-key="arrowup" aria-label="Walk forward">↑</button>
+      <button type="button" data-key="arrowleft" aria-label="Walk left">←</button>
+      <button type="button" data-key="arrowdown" aria-label="Walk backward">↓</button>
+      <button type="button" data-key="arrowright" aria-label="Walk right">→</button>
+      <button type="button" data-key="jump" aria-label="Jump">JUMP</button>
+    </div>
+  </dialog>
+  <script type="module">
+    const tin = document.querySelector('.tin');
+    const canvas = tin.querySelector('canvas');
+    const fallback = tin.querySelector('img');
+    const control = tin.querySelector('.tin-control');
+    const explore = document.querySelector('#explore-tin');
+    const zoomScreen = document.querySelector('.zoom-screen');
+    const portal = document.querySelector('#tin-world');
+    const status = document.querySelector('#entry-status');
+    const zoomDuration = 2450;
+    let world, preparation, failed, zoomStarted, finishZoom, redrawTin, startZoom, restoreTin;
+    let markTinReady;
+    const tinReady = new Promise((resolve) => { markTinReady = resolve; });
+
+    function preloadWorld() {
+      if (!preparation) {
+        failed = false;
+        preparation = import('/assets/tin-world.js').then(async ({downloadWorld,createWorld}) => {
+          const bytes = await downloadWorld();
+          await new Promise((resolve) => {
+            if (globalThis.requestIdleCallback) requestIdleCallback(resolve,{timeout:850});
+            else setTimeout(resolve,0);
+          });
+          const prepared = await createWorld(portal,bytes);
+          await prepared.prepare();
+          world = prepared;
+          status.hidden = true;
+          return prepared;
+          }).catch((error) => {
+          failed = true;
+          preparation = undefined;
+          console.warn('Could not prepare the Butterly world.',error);
+            return undefined;
+        });
+      }
+      return preparation;
+    }
+
+    explore.addEventListener('click',async () => {
+      if (explore.disabled) return;
+      explore.disabled = true;
+      status.hidden = true;
+      await tinReady;
+      const pending = preloadWorld();
+      if (tin.dataset.model === 'ready') await startZoom();
+      else if (!world) {
+        status.textContent = 'Preparing the Butterly world…';
+        status.hidden = false;
+      }
+      await pending;
+      if (world) {
+        portal.showModal();
+        world.start();
+      } else {
+        failEntry();
+      }
+      restoreTin?.();
+    });
+
+    function failEntry() {
+      document.body.classList.remove('entering-world');
+      zoomStarted = undefined;
+      finishZoom?.();
+      finishZoom = undefined;
+      restoreTin?.();
+      status.textContent = 'The world couldn’t load. Try Explore Tin again.';
+      status.hidden = false;
+      explore.disabled = false;
+      explore.focus({preventScroll:true});
+    }
+    portal.addEventListener('close',() => {
+      world?.stop();
+      explore.disabled = false;
+      explore.focus({preventScroll:true});
+      redrawTin?.();
+    });
+
+    function showFallback() {
+      markTinReady();
+      finishZoom?.();
+      tin.dataset.model = 'fallback';
+      fallback.src = '/assets/tin-preview.webp';
+      fallback.hidden = false;
+      control.hidden = true;
+    }
+
+    async function renderTin() {
+      const {createTinView} = await import('/assets/tin-view.js');
+      const {THREE,renderer,scene,place,spin,modelHeight} = await createTinView(canvas);
+      const camera = new THREE.PerspectiveCamera(33,1,.025,20);
+      camera.position.set(0,1.1,4.2);
+      camera.lookAt(0,0,0);
+      place.scale.setScalar(1.55/modelHeight);
+
+      const orientation = new THREE.Quaternion();
+      const baseTilt = new THREE.Quaternion();
+      const entryTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),.40);
+      const cameraTarget = new THREE.Vector3();
+      const turn = new THREE.Quaternion();
+      const pitchAxis = new THREE.Vector3(1,0,0);
+      const previousPoint = new THREE.Vector3();
+      const nextPoint = new THREE.Vector3();
+      const keyAxis = new THREE.Vector3();
+      const keyTurns = new Map([
+        ['arrowup',[1,0,0]],['arrowdown',[-1,0,0]],
+        ['arrowleft',[0,-1,0]],['arrowright',[0,1,0]],
+        ['q',[0,0,1]],['e',[0,0,-1]]
+      ]);
+      const radiansPerSecond = 2*Math.PI/48;
+      let pointer, dragRect, moved, frame;
+      let zoomRect, zoomElapsed, zoomLastFrame;
+      let autoYaw = 0, lastSpinTime;
+
+      function draw(now) {
+        frame = undefined;
+        if (portal.open || renderer.getContext().isContextLost()) return;
+        const entering = zoomStarted !== undefined;
+        const spinning = !entering && pointer === undefined;
+        if (spinning && lastSpinTime !== undefined) {
+          const elapsed = Math.min((now-lastSpinTime)/1000,.1);
+          autoYaw = (autoYaw + elapsed*radiansPerSecond) % (2*Math.PI);
+        }
+        lastSpinTime = spinning ? now : undefined;
+        baseTilt.setFromAxisAngle(pitchAxis,.1);
+        place.quaternion.copy(orientation).multiply(baseTilt);
+        spin.rotation.y = -1.5 + autoYaw;
+        if (entering) {
+          // Keep the camera move visible even when the first full-screen frame stalls.
+          const limit = zoomDuration*.74;
+          zoomElapsed = Math.min(limit,zoomElapsed+Math.min(Math.max(0,now-zoomLastFrame),180));
+          if (zoomElapsed>=limit && status.hidden) {
+            status.textContent = 'Preparing the Butterly world…';
+            status.hidden = false;
+          }
+          zoomLastFrame = now;
+        }
+        const progress = entering ? Math.min(1,zoomElapsed/(zoomDuration*.74)) : 0;
+        const dolly = progress*progress*(3-2*progress);
+        if (entering) {
+          place.quaternion.slerp(entryTilt,Math.min(1,progress*1.7));
+          const toFront = Math.atan2(Math.sin(-autoYaw),Math.cos(autoYaw));
+          spin.rotation.y += toFront*dolly;
+        }
+        if (zoomRect) {
+          const width = zoomScreen.clientWidth;
+          const height = zoomScreen.clientHeight;
+          const centerX = THREE.MathUtils.lerp(zoomRect.left+zoomRect.width/2,width/2,dolly);
+          const centerY = THREE.MathUtils.lerp(zoomRect.top+zoomRect.height/2,height/2,dolly);
+          camera.setViewOffset(zoomRect.width,zoomRect.height,zoomRect.width/2-centerX,zoomRect.height/2-centerY,width,height);
+        }
+        const waiting = entering && progress>=1;
+        const drift = waiting ? Math.sin(now/900)*.012 : 0;
+        camera.position.set(drift,1.1-.72*dolly,4.2-3.68*dolly);
+        cameraTarget.set(0,.22*dolly,.24*dolly);
+        camera.lookAt(cameraTarget);
+        renderer.render(scene,camera);
+        if (tin.dataset.model !== 'ready') {
+          fallback.hidden = true;
+          tin.dataset.model = 'ready';
+          control.hidden = false;
+          markTinReady();
+          requestAnimationFrame(() => { if (!failed) preloadWorld(); });
+        }
+        if (entering && progress === 1 && world) finishZoom();
+      else if (entering && progress === 1 && failed) failEntry();
+        else if (spinning || entering) scheduleDraw();
+      }
+
+      function scheduleDraw() {
+        frame ??= requestAnimationFrame(draw);
+      }
+      redrawTin = scheduleDraw;
+
+      function resize() {
+        const size = Math.max(1,tin.clientWidth);
+        renderer.setPixelRatio(Math.min(devicePixelRatio,zoomRect ? 1 : 2));
+        renderer.setSize(zoomRect ? zoomScreen.clientWidth : size,zoomRect ? zoomScreen.clientHeight : size,false);
+        scheduleDraw();
+      }
+      startZoom = () => new Promise((resolve) => {
+        finishZoom = resolve;
+        zoomRect = canvas.getBoundingClientRect();
+        zoomScreen.prepend(canvas);
+        zoomScreen.hidden = false;
+        document.body.classList.add('entering-world');
+        zoomStarted = performance.now();
+        zoomElapsed = 0;
+        zoomLastFrame = zoomStarted;
+        const pending=preloadWorld();
+        pending?.then((ready) => {
+          if (ready && zoomStarted!==undefined) scheduleDraw();
+          else if (!ready && zoomStarted!==undefined) failEntry();
+        });
+        resize();
+        cancelAnimationFrame(frame);
+        draw(zoomStarted);
+      });
+      restoreTin = () => {
+        if (!zoomRect) return;
+        tin.prepend(canvas);
+        zoomRect = undefined;
+        camera.clearViewOffset();
+        zoomScreen.hidden = true;
+        resize();
+      };
+      addEventListener('resize',resize);
+
+      function trackballPoint(event, point) {
+        const radius = Math.min(dragRect.width,dragRect.height)/2;
+        const x = (event.clientX-dragRect.left-dragRect.width/2)/radius;
+        const y = (dragRect.top+dragRect.height/2-event.clientY)/radius;
+        // Outside the sphere, follow its rim so a circular drag rolls the tin.
+        point.set(x,y,Math.sqrt(Math.max(0,1-x*x-y*y))).normalize();
+        point.applyQuaternion(camera.quaternion);
+      }
+
+      function rotateStep(axis) {
+        keyAxis.set(...axis).applyQuaternion(camera.quaternion);
+        turn.setFromAxisAngle(keyAxis,Math.PI/12);
+        orientation.premultiply(turn).normalize();
+        scheduleDraw();
+      }
+
+      control.addEventListener('pointerdown',(event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        pointer = event.pointerId;
+        lastSpinTime = undefined;
+        dragRect = control.getBoundingClientRect();
+        moved = false;
+        trackballPoint(event,previousPoint);
+        control.setPointerCapture(pointer);
+      });
+      control.addEventListener('pointermove',(event) => {
+        if (event.pointerId !== pointer) return;
+        trackballPoint(event,nextPoint);
+        if (!moved && previousPoint.distanceToSquared(nextPoint) < .0004) return;
+        moved = true;
+        control.dataset.dragging = '';
+        turn.setFromUnitVectors(previousPoint,nextPoint);
+        orientation.premultiply(turn).normalize();
+        previousPoint.copy(nextPoint);
+        scheduleDraw();
+      });
+      control.addEventListener('lostpointercapture',() => {
+        pointer = undefined;
+        lastSpinTime = undefined;
+        delete control.dataset.dragging;
+        scheduleDraw();
+      });
+      control.addEventListener('click',(event) => {
+        if (event.detail === 0 || !moved) rotateStep([0,1,0]);
+      });
+      control.addEventListener('keydown',(event) => {
+        const axis = keyTurns.get(event.key.toLowerCase());
+        if (!axis || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        rotateStep(axis);
+      });
+      resize();
+      new ResizeObserver(resize).observe(tin);
+      canvas.addEventListener('webglcontextlost',(event) => {
+        event.preventDefault();
+        showFallback();
+      });
+      canvas.addEventListener('webglcontextrestored',resize);
+    }
+
+    renderTin().catch((error) => {
+      console.warn('Could not render the Butterly GLB.',error);
+      showFallback();
+    });
+  </script>
+</body>
+</html>

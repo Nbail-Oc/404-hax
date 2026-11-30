@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5fe0">
+<meta name="description" content="Meet Butterly, golden Danish butter cookies in an embossed cobalt tin.">
+<title>Butterly — Not just butter cookies</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="./assets/fonts/SourGummy-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/butterly-tin.glb" as="fetch" crossorigin>
+<style>
+  @font-face{font-family:Sour Gummy;src:url('./assets/fonts/SourGummy-900.woff2') format('woff2');font-weight:900;font-display:block}
+  @font-face{font-family:Kaushan Script;src:url('./assets/fonts/KaushanScript-400.woff2') format('woff2');font-display:block}
+  @font-face{font-family:DM Sans;src:url('./assets/fonts/DMSans-var.woff2') format('woff2');font-weight:400 700;font-display:swap}
+  :root{
+    --stage:#1f5fe0;--ink:#071a4d;--cream:#f4efe4;--mark:#1a4fd6;
+    --u:min(calc(100vw / 1440),calc(100svh / 900));
+    --display:'Sour Gummy',system-ui,sans-serif;
+    color:#fff;background:#0b2e8a;font-family:'DM Sans',system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--stage);overflow-x:clip}
+  button,a{-webkit-tap-highlight-color:transparent}
+  button{color:inherit;font:inherit;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid #ffdf85;outline-offset:4px}
+  .disp,h1,h2{font-family:var(--display);font-weight:900;letter-spacing:-.01em}
+  h1,h2,p,blockquote{margin:0}
+  button:disabled{cursor:default;opacity:.55}
+  svg{display:block}
+  .stage{
+    position:relative;height:100svh;min-height:620px;
+    background:radial-gradient(ellipse var(--glow-size,48% 60%) at var(--glow-centre,50% 46%),rgba(86,145,250,.95),rgba(76,134,245,.55) 30%,transparent 70%),
+      linear-gradient(90deg,#123fa6,transparent 24%,transparent 76%,#123fa6),var(--stage);
+  }
+  #hero,#s4{overflow:clip}
+  #s2{--glow-size:44% 62%;--glow-centre:70% 58%}
+  #s3{--glow-size:44% 60%;--glow-centre:28% 48%}
+  #s4{--glow-size:44% 62%;--glow-centre:70% 55%}
+  #gl,#tin-fallback{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+  #tin-fallback{inset:auto;object-fit:contain;transform:translate(-50%,-50%)}
+  .webgl #tin-fallback{visibility:hidden}
+  nav{position:absolute;inset:calc(40 * var(--u)) calc(56 * var(--u)) auto;z-index:8;height:calc(50 * var(--u));display:flex;align-items:center;justify-content:space-between}
+  .logo{position:relative;font:calc(50 * var(--u))/1 'Kaushan Script',cursive;padding-bottom:calc(6 * var(--u))}
+  .logo svg{position:absolute;left:4%;bottom:calc(-6 * var(--u));width:96%;height:calc(14 * var(--u));fill:currentColor}
+  .nav-links,.nav-shop,.thumbs,.turns,.sizes,.stepper{display:flex;align-items:center;gap:calc(10 * var(--u))}
+  .nav-links{position:absolute;left:50%;translate:-50% 0}
+  .pill,.disc{display:inline-grid;place-items:center;border:0;background:var(--ink);color:white;white-space:nowrap}
+  .pill{border-radius:999px;height:calc(50 * var(--u));padding-inline:calc(24 * var(--u));font-size:calc(19 * var(--u))}
+  .paper{background:white;color:var(--ink)}
+  .shop{font:700 calc(16 * var(--u)) 'DM Sans',sans-serif;letter-spacing:.04em}
+  .disc{border-radius:50%;width:var(--diameter);height:var(--diameter);flex:none;padding:0}
+  .bag{--diameter:calc(50 * var(--u));position:relative}
+  .bag svg,.turns svg,.handle svg{width:46%;height:auto}
+  .bag-count{position:absolute;display:grid;place-items:center;top:calc(-8 * var(--u));right:calc(-8 * var(--u));width:calc(24 * var(--u));height:calc(24 * var(--u));border-radius:50%;background:#0a0f2c;border:2px solid var(--stage);font-size:calc(12 * var(--u));font-weight:700}
+  .hero-title{position:absolute;z-index:7;left:calc(40 * var(--u));bottom:28%;font-size:calc(76 * var(--u));line-height:.9;white-space:nowrap;transform-origin:left bottom;transform:rotate(-90deg) translateY(100%)}
+  .cookie,.thumbs,.review,.price,.stepper,.turns,.sizes,.primary{position:absolute;z-index:7}
+  .cookie,.cookie-thumb{background-image:url('./assets/cookies.webp');background-repeat:no-repeat;background-size:200% 200%}
+  .cookie{width:calc(var(--size) * var(--u));aspect-ratio:1;left:var(--x);top:var(--y);rotate:var(--rot);background-position:var(--cell);filter:drop-shadow(0 calc(16 * var(--u)) calc(18 * var(--u)) #04145059);pointer-events:none}
+  .c1{--size:165;--x:22.5%;--y:15.5%;--rot:-8deg;--cell:0 0}
+  .c2{--size:170;--x:69.2%;--y:23%;--rot:14deg;--cell:100% 0}
+  .c3{--size:150;--x:73.6%;--y:43.5%;--rot:-6deg;--cell:0 100%;transform:scaleY(.92)}
+  .c4{--size:165;--x:22%;--y:61.5%;--rot:-24deg;--cell:100% 100%}
+  .orbit{position:absolute;z-index:5;left:50%;top:70.5%;width:calc(900 * var(--u));height:calc(130 * var(--u));translate:-50% -50%;pointer-events:none}
+  .handle{position:absolute;z-index:9;left:50%;top:76%;--diameter:calc(34 * var(--u));translate:-50% -50%;cursor:grab;touch-action:none}
+  .handle:active{cursor:grabbing}
+  .handle svg{width:56%}
+  .thumbs{left:calc(48 * var(--u));top:78%;gap:calc(12 * var(--u))}
+  .thumb{width:calc(80 * var(--u));aspect-ratio:1;border:calc(3 * var(--u)) solid transparent;background-color:#e9e2d2;border-radius:calc(16 * var(--u));padding:0;overflow:hidden}
+  .thumb[aria-pressed=true]{border-color:#fff}
+  .thumb img{display:block;width:100%;height:100%;object-fit:contain}
+  .cookie-thumb{background-size:420%;background-position:3% 4%;background-color:#f0c98a}
+  .review{left:calc(48 * var(--u));top:88%;width:calc(390 * var(--u));font-size:calc(16 * var(--u));line-height:1.35}
+  .price{left:49.5%;top:85.5%;translate:-50% -50%;font-size:calc(92 * var(--u));line-height:1}
+  .stepper{left:49.8%;top:94.2%;translate:-50% -50%;gap:calc(6 * var(--u));font-size:calc(20 * var(--u));font-weight:700}
+  .stepper .disc{--diameter:calc(46 * var(--u))}
+  .turns{top:75.5%;right:calc(100 * var(--u));gap:calc(12 * var(--u))}
+  .turns .disc{--diameter:calc(66 * var(--u))}
+  .turns svg{width:40%}
+  .ghost{border:2px solid #ffffffd9;background:transparent}
+  .sizes{right:calc(52 * var(--u));top:84%;gap:calc(8 * var(--u))}
+  .size{height:calc(44 * var(--u));padding:0 calc(18 * var(--u));border-radius:999px;border:1.5px solid #ffffffd9;background:transparent;font-size:calc(16 * var(--u));font-weight:700;transition:background-color .35s,border-color .35s,color .35s}
+  .size:first-child{background:white;color:var(--ink)}
+  .size[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+  .primary{right:calc(80 * var(--u));top:93%;translate:0 -50%;height:calc(64 * var(--u));padding-inline:calc(34 * var(--u));font-size:calc(26 * var(--u))}
+  .ribbon,.wave{position:absolute;left:0;width:100%;z-index:4;pointer-events:none}
+  .ribbon{top:calc(-30 * var(--u));height:calc(260 * var(--u))}
+  .ribbon text{fill:var(--mark);font:900 82px var(--display)}
+  .wave{bottom:calc(-150 * var(--u));height:calc(300 * var(--u))}
+  .copy{position:absolute;z-index:7;left:calc(56 * var(--u));top:54%;translate:0 -50%;width:calc(520 * var(--u))}
+  .copy h2{font-size:calc(78 * var(--u));line-height:.95;margin-bottom:calc(26 * var(--u))}
+  .copy p{font-size:calc(19 * var(--u));line-height:1.42;max-width:calc(430 * var(--u));margin-bottom:calc(34 * var(--u));color:#fffffff0}
+  .copy .pill{height:calc(58 * var(--u));padding-inline:calc(32 * var(--u));font-size:calc(22 * var(--u))}
+  #s3 .copy{left:56.5%;top:47%;width:calc(600 * var(--u))}
+  #s4 .copy{top:55%}
+  .motion{position:fixed;right:12px;bottom:12px;z-index:10;width:29px;height:29px;font-size:12px;border:1px solid #ffffff80}
+  .motion[hidden]{display:none}
+  dialog{max-width:min(88vw,420px);padding:30px;border:0;border-radius:24px;background:var(--cream);color:var(--ink);box-shadow:0 12px 60px #071a4d80}
+  dialog::backdrop{background:#071a4daf}
+  dialog h2{font-size:32px;margin:0 0 12px}
+  dialog p{line-height:1.5;margin-bottom:18px}
+  dialog .pill{height:42px;padding-inline:22px;font-size:16px}
+  @media(prefers-reduced-motion:no-preference){
+    .pill{transition:scale .5s cubic-bezier(.22,1,.36,1)}
+    .pill:hover{scale:1.04}
+    .intro-pending #hero{opacity:0}
+    .intro-pending #tin-fallback{opacity:0}
+    .reveal-ready .copy:not(.visible)>*{opacity:0;translate:0 calc(26 * var(--u));filter:blur(8px)}
+    .reveal-ready .copy>*{transition:opacity 1s,translate 1s,filter 1s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
+    .copy p{transition-delay:.12s!important}
+    .copy a,.copy button{transition-delay:.24s!important}
+    .motion-stopped .copy>*{opacity:1!important;translate:none!important;filter:none!important;transition:none!important}
+  }
+  @media(max-width:819px),(max-aspect-ratio:4/5){
+    :root{--u:min(calc(100vw / 390),calc(100svh / 844))}
+    .stage{min-height:560px}
+    nav{inset:calc(18 * var(--u)) calc(16 * var(--u)) auto;height:calc(36 * var(--u))}
+    .logo{font-size:calc(24 * var(--u));padding-bottom:0}
+    .logo svg{height:calc(7 * var(--u));bottom:calc(-5 * var(--u))}
+    .nav-links,.nav-shop{gap:calc(5 * var(--u))}
+    .nav-links .pill,.shop{height:calc(30 * var(--u));padding-inline:calc(10 * var(--u));font-size:calc(11.5 * var(--u))}
+    .shop{font-size:calc(10.5 * var(--u))}
+    .bag{--diameter:calc(30 * var(--u))}
+    .bag-count{width:calc(17 * var(--u));height:calc(17 * var(--u));top:calc(-5 * var(--u));right:calc(-5 * var(--u));font-size:calc(9 * var(--u))}
+    .hero-title{left:calc(14 * var(--u));bottom:38%;font-size:min(calc(50 * var(--u)),6.5svh)}
+    .c1{--size:80;--x:38%;--y:12.5%}
+    .c2{--size:76;--x:79%;--y:15%}
+    .c3{--size:66;--x:80%;--y:41%}
+    .c4{--size:76;--x:31%;--y:44%}
+    .orbit{left:62%;top:50.5%;width:calc(250 * var(--u));height:calc(56 * var(--u))}
+    .handle{left:62%;top:54%;--diameter:calc(28 * var(--u))}
+    .price{left:60%;top:60.5%;font-size:calc(50 * var(--u))}
+    .stepper{left:60%;top:67%;font-size:calc(15 * var(--u))}
+    .stepper .disc{--diameter:calc(34 * var(--u))}
+    .thumbs{left:calc(16 * var(--u));top:74%;gap:calc(8 * var(--u))}
+    .thumb{width:calc(50 * var(--u));border-radius:calc(11 * var(--u))}
+    .review{left:calc(16 * var(--u));top:82.5%;width:calc(175 * var(--u));font-size:calc(12 * var(--u))}
+    .turns{right:calc(16 * var(--u));top:74%}
+    .turns .disc{--diameter:calc(44 * var(--u))}
+    .sizes{right:calc(16 * var(--u));top:82%;gap:calc(5 * var(--u))}
+    .size{height:calc(30 * var(--u));padding-inline:calc(10 * var(--u));font-size:calc(11.5 * var(--u))}
+    .primary{right:calc(16 * var(--u));top:91.5%;translate:none;height:calc(46 * var(--u));padding-inline:calc(24 * var(--u));font-size:calc(18 * var(--u))}
+    .ribbon{top:calc(-8 * var(--u));height:calc(80 * var(--u))}
+    .ribbon text{font-size:96px}
+    .wave{bottom:calc(-50 * var(--u));height:calc(100 * var(--u))}
+    .copy,#s3 .copy,#s4 .copy{left:calc(22 * var(--u));right:calc(22 * var(--u));width:auto;top:calc(110 * var(--u));translate:none}
+    #s3 .copy{top:calc(120 * var(--u))}
+    #s4 .copy{top:calc(140 * var(--u))}
+    .copy h2{font-size:calc(44 * var(--u));margin-bottom:calc(15 * var(--u))}
+    .copy p{font-size:max(14px,calc(14.5 * var(--u)));margin-bottom:calc(17 * var(--u));max-width:360px}
+    .copy .pill{height:calc(46 * var(--u));font-size:calc(17 * var(--u));padding-inline:calc(24 * var(--u))}
+    .motion{left:16px;right:auto}
+  }
+  @media(max-width:350px){
+    nav{inset-inline:12px}
+    .nav-links .pill{padding-inline:7px}
+    .nav-shop .shop{padding-inline:7px}
+  }
+</style>
+<script type="importmap">
+  {"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/addons/"}}
+</script>
+<script src="./assets/vendor/lenis.min.js" defer></script>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<img id="tin-fallback" alt="" hidden style="left:50%;top:47%;height:50vh;width:58vw">
+<main>
+  <section id="hero" class="stage" aria-labelledby="hero-title">
+    <nav aria-label="Main navigation" data-enter>
+      <a href="#hero" class="logo" aria-label="Butterly home">Butterly<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C60 3 120 2 198 6 C140 5 70 7 6 13 Z"/></svg></a>
+      <div class="nav-links">
+        <a class="pill paper disp" href="#s2">Products</a>
+        <a class="pill disp" href="/ghost">Ghost</a>
+        <a class="pill disp" href="/deep/lost/page">/deep</a>
+      </div>
+      <div class="nav-shop">
+        <button class="pill paper shop" data-modal="shop">SHOP</button>
+        <button class="disc bag" data-modal="bag" aria-label="Shopping bag, 3 tins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z M9 9V6a3 3 0 0 1 6 0v3"/></svg><span class="bag-count" aria-hidden="true">3</span></button>
+      </div>
+    </nav>
+    <h1 class="hero-title" id="hero-title" data-enter>Not just<br>butter cookies.</h1>
+    <div class="cookie c1" aria-hidden="true"></div><div class="cookie c2" aria-hidden="true"></div>
+    <div class="cookie c3" aria-hidden="true"></div><div class="cookie c4" aria-hidden="true"></div>
+    <svg class="orbit" viewBox="0 0 900 130" preserveAspectRatio="none" aria-hidden="true" data-enter><ellipse cx="450" cy="65" rx="447" ry="62" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+    <button class="disc handle" id="handle" aria-label="Rotate the tin, drag or use arrow keys" data-enter><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.5 5.5 3 10l4.5 4.5zM12.5 5.5 17 10l-4.5 4.5z"/></svg></button>
+    <div class="thumbs" role="group" aria-label="Product views" data-enter>
+      <button class="thumb" data-view="tin" aria-label="Show the tin label" aria-pressed="true"><img id="tin-thumb" alt=""></button>
+      <button class="thumb cookie-thumb" data-view="cookies" aria-label="Show the cookies inside" aria-pressed="false"></button>
+    </div>
+    <blockquote class="review" data-enter>“The perfect balance of buttery crisp and melt-in-your-mouth. These are next level!”</blockquote>
+    <p class="price disp">$18.99</p>
+    <div class="stepper" role="group" aria-label="Quantity"><button class="disc" id="less" aria-label="Decrease quantity">−</button><output class="disc" id="quantity" aria-live="polite">2</output><button class="disc" id="more" aria-label="Increase quantity">+</button></div>
+    <div class="turns" role="group" aria-label="Turn the tin" data-enter>
+      <button class="disc ghost" data-turn="-1" aria-label="Rotate left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <button class="disc paper" data-turn="1" aria-label="Rotate right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <div class="sizes" role="group" aria-label="Tin size" data-enter>
+      <button class="size" aria-pressed="false">150g</button><button class="size" aria-pressed="true">300g</button><button class="size" aria-pressed="false">500g</button>
+    </div>
+    <button class="pill primary disp" data-modal="add" data-enter>Taste It</button>
+  </section>
+  <section id="s2" class="stage" aria-labelledby="crunch">
+    <svg class="ribbon" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path id="ribbon-track" d="M-260 70 C120 30 380 210 760 190 S1300 40 1700 70" fill="none" stroke="#f4efe4" stroke-width="150"/><text dy="29" xml:space="preserve"><textPath href="#ribbon-track" id="ribbon-words">share anywhere with Butterly — share anywhere with Butterly — share anywhere with Butterly — share anywhere with Butterly — share anywhere with Butterly — </textPath></text></svg>
+    <div class="copy"><h2 id="crunch">Discover the<br>crunch in<br>every bite.</h2><p>Golden, buttery and slow baked in small batches. Butterly cookies bring a little more joy to your day. Share them, gift them, or keep them all to yourself.</p><a href="#s3" class="pill disp">Discover</a></div>
+  </section>
+  <section id="s3" class="stage" aria-labelledby="crumb">
+    <div class="copy"><h2 id="crumb">A crumb that<br>feels different</h2><p>Real butter, a pinch of sea salt and nothing artificial. Every ring, swirl and pretzel is piped by hand, then baked until the edges turn golden.</p><button class="pill disp" data-modal="store">Find a Store</button></div>
+    <svg class="wave" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-80 150 C140 60 330 40 560 110 S980 250 1180 170 S1420 40 1540 80" fill="none" stroke="#f4efe4" stroke-width="130" stroke-linecap="round"/></svg>
+  </section>
+  <section id="s4" class="stage" aria-labelledby="tin">
+    <div class="copy"><h2 id="tin">Designed to<br>be seen. Not<br>just eaten.</h2><p>An embossed cobalt tin with gold trim that keeps every cookie crisp, then stays on the shelf long after the last crumb is gone.</p><a href="#hero" class="pill disp">Explore tin</a></div>
+  </section>
+</main>
+<button class="disc motion" id="motion" aria-label="Pause animation" hidden>Ⅱ</button>
+<dialog id="product-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><p id="dialog-copy"></p><form method="dialog"><button class="pill disp">Close</button></form></dialog>
+<script type="module">
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const root = document.documentElement;
+  const viewport = matchMedia('(max-width:819px),(max-aspect-ratio:4/5)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const stages = $$('.stage');
+  const fallback = $('#tin-fallback');
+  const motionButton = $('#motion');
+  const ribbon = $('#ribbon-words');
+  const handle = $('#handle');
+  const poseSets = [
+    [[.5,.47,.5,7,16],[.71,.54,.66,12,10],[.27,.50,.56,-5,-4],[.70,.55,.66,20,-14]],
+    [[.60,.33,.27,7,16],[.55,.74,.34,12,10],[.45,.72,.31,-5,-4],[.55,.75,.34,20,-14]]
+  ];
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const ease = (value) => value < .5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 3 / 2;
+  const easeOut = (value) => 1 - (1 - value) ** 3;
+  const degrees = Math.PI / 180;
+  const frontAngle = -1.5;
+  const sectionYaw = [0,-14,14,-14];
+  let tops = [], width, height, small, pose, view, lenis, lastRender;
+  let paused = false, introStart, previousTime, heldPointer, lastPointerX, lastPointerTime;
+  let angle = frontAngle, speed = 0, nudge = 0, ribbonPhase = 0, ribbonLength = 0, detail = false;
+  let quantity = 2, bag = 3, size = '300g';
+  let introEffects = [];
+
+  const isMoving = () => !paused && !reduced.matches;
+  if (!reduced.matches && !location.hash && scrollY < 5) root.classList.add('intro-pending');
+  function startIntro() {
+    if (!root.classList.contains('intro-pending')) return;
+    root.classList.remove('intro-pending');
+    if (!isMoving() || scrollY > 5) return;
+    introStart = performance.now();
+    const slide = [{opacity:0,transform:'translateY(var(--enter-distance, 40px))'},{opacity:1,transform:'translateY(0)'}];
+    const animate = (element, frames, duration, delay, easing = 'ease-out') => {
+      const effect = element.animate(frames, {duration,delay,easing,fill:'backwards'});
+      introEffects.push(effect);
+      effect.finished.then(() => { introEffects = introEffects.filter((item) => item !== effect); }, () => {});
+    };
+    animate($('#hero'), [{opacity:0,filter:'blur(24px)'},{opacity:1,filter:'blur(0)'}], 480, 0);
+    for (const element of $$('[data-enter]')) animate(element, [{opacity:0},{opacity:1}], 450, 350);
+    for (const cookie of $$('.cookie')) {
+      animate(cookie, [{opacity:0},{opacity:1}], 400, 700);
+      animate(cookie, [{scale:.6},{scale:1}], 550, 700, 'cubic-bezier(.34,1.56,.64,1)');
+    }
+    animate($('.price'), slide, 500, 1150, 'cubic-bezier(.22,1,.36,1)');
+    animate($('.stepper'), slide, 500, 1250, 'cubic-bezier(.22,1,.36,1)');
+  }
+  setTimeout(startIntro, 6000);
+
+  function setMotion() {
+    const moving = isMoving();
+    motionButton.hidden = reduced.matches;
+    motionButton.textContent = paused ? '▶' : 'Ⅱ';
+    motionButton.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    root.classList.toggle('motion-stopped', !moving);
+    if (moving && !lenis && window.Lenis) {
+      lenis = new window.Lenis({duration:1.15,easing:(t) => Math.min(1,1.001-2**(-10*t)),smoothWheel:true,prevent:(node) => node.closest?.('dialog') != null});
+    } else if (!moving) {
+      lenis?.destroy();
+      lenis = undefined;
+      speed = 0;
+      introStart = undefined;
+      for (const effect of introEffects) effect.cancel();
+      introEffects = [];
+      root.classList.remove('intro-pending');
+    }
+  }
+  motionButton.addEventListener('click', () => { paused = !paused; setMotion(); });
+  reduced.addEventListener('change', setMotion);
+  setMotion();
+  addEventListener('load', () => { if (!lenis && isMoving()) setMotion(); }, {once:true});
+  for (const link of $$('a[href^="#"]')) {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !lenis) return;
+      const target = $(link.hash);
+      event.preventDefault();
+      history.pushState(null, '', link.hash);
+      target.setAttribute('tabindex', '-1');
+      target.focus({preventScroll:true});
+      lenis.scrollTo(target.offsetTop, {duration:1.6});
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    root.classList.add('reveal-ready');
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    }, {threshold:.45});
+    for (const copy of $$('.copy')) {
+      observer.observe(copy);
+      copy.addEventListener('focusin', () => copy.classList.add('visible'));
+    }
+  }
+  function select(button, group) {
+    for (const choice of group) choice.setAttribute('aria-pressed', choice === button);
+  }
+  const sizes = $$('.size');
+  for (const button of sizes) button.addEventListener('click', () => {
+    select(button, sizes);
+    size = button.textContent;
+  });
+  const thumbs = $$('.thumb');
+  for (const button of thumbs) button.addEventListener('click', () => {
+    select(button, thumbs);
+    detail = button.dataset.view === 'cookies';
+    if (!detail) { angle = frontAngle; nudge = 0; }
+  });
+  function setQuantity(next) {
+    quantity = clamp(next, 1, 9);
+    $('#quantity').value = quantity;
+    $('#less').disabled = quantity === 1;
+    $('#more').disabled = quantity === 9;
+  }
+  $('#less').addEventListener('click', () => setQuantity(quantity - 1));
+  $('#more').addEventListener('click', () => setQuantity(quantity + 1));
+
+  const dialog = $('#product-dialog');
+  for (const button of $$('[data-modal]')) button.addEventListener('click', () => {
+    const action = button.dataset.modal;
+    const title = $('#dialog-title');
+    const copy = $('#dialog-copy');
+    if (action === 'add') {
+      bag += quantity;
+      $('.bag-count').textContent = bag;
+      $('.bag').setAttribute('aria-label', 'Shopping bag, ' + bag + ' tins');
+      title.textContent = 'In the bag';
+      copy.textContent = quantity + ' × ' + size + ' Butterly added to your demo bag.';
+    } else if (action === 'bag') {
+      title.textContent = 'Your bag';
+      copy.textContent = bag + ' Butterly tins in your demo bag.';
+    } else if (action === 'store') {
+      title.textContent = 'Find a Store';
+      copy.textContent = 'Butterly is a fictional brand. There are no retail locations to visit.';
+    } else {
+      title.textContent = 'Shop Butterly';
+      copy.textContent = 'Choose a tin size and quantity, then select Taste It to try the demo bag.';
+    }
+    dialog.showModal();
+  });
+
+  function turn(direction) {
+    if (isMoving()) nudge += direction * Math.PI / 2;
+    else angle += direction * Math.PI / 2;
+  }
+  for (const button of $$('[data-turn]')) button.addEventListener('click', () => turn(Number(button.dataset.turn)));
+  handle.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    turn(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  handle.addEventListener('click', (event) => { if (event.detail === 0) turn(1); });
+  handle.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    heldPointer = event.pointerId;
+    lastPointerX = event.clientX;
+    lastPointerTime = event.timeStamp;
+    speed = 0;
+    handle.setPointerCapture(heldPointer);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== heldPointer) return;
+    const delta = (event.clientX - lastPointerX) * .012;
+    angle += delta;
+    speed = clamp(delta * 60, -16, 16);
+    lastPointerX = event.clientX;
+    lastPointerTime = event.timeStamp;
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    handle.addEventListener(type, (event) => {
+      if (event.pointerId !== heldPointer) return;
+      heldPointer = undefined;
+      if (event.timeStamp - lastPointerTime > 90 || type === 'pointercancel') speed = 0;
+    });
+  }
+
+  function measure() {
+    width = innerWidth;
+    height = document.documentElement.clientHeight;
+    small = viewport.matches;
+    tops = stages.map((stage) => stage.offsetTop);
+    if (view) {
+      view.camera.aspect = width / height;
+      view.camera.updateProjectionMatrix();
+      view.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      view.renderer.setSize(width,height,false);
+    }
+    pose = undefined;
+    lastRender = undefined;
+  }
+  measure();
+  addEventListener('resize', measure, {passive:true});
+  document.fonts.ready.then(() => { ribbonLength = ribbon.getComputedTextLength() / 5; });
+
+  function frame(now) {
+    const dt = Math.min((now - (previousTime ?? now)) / 1000, .05);
+    previousTime = now;
+    lenis?.raf(now);
+    const y = scrollY;
+    const anchors = poseSets[Number(small)];
+    const segment = y >= tops[2] ? 2 : y >= tops[1] ? 1 : 0;
+    const progress = clamp((y-tops[segment])/(tops[segment+1]-tops[segment]));
+    const factor = ease(clamp((progress-.04)/.68));
+    const target = anchors[segment].map((value,index) => value + (anchors[segment+1][index]-value)*factor);
+    const yaw = sectionYaw[segment] + (sectionYaw[segment+1]-sectionYaw[segment])*factor;
+    const sectionOrientation = segment === 0 ? factor : 1;
+    target.push(yaw,sectionOrientation);
+    target[1] -= Math.max(0,y-tops[3])/height;
+    if (detail) target[4] += 23 * (1 - clamp(y / tops[1]));
+    const moving = isMoving();
+    if (!pose || !moving) pose = target;
+    else {
+      const damping = 1 - Math.exp(-dt*7.5);
+      pose = pose.map((value,index) => value + (target[index]-value)*damping);
+    }
+    let lift = 0;
+    if (introStart !== undefined) {
+      const introTime = (now-introStart-300)/750;
+      lift = .95*(1-easeOut(clamp(introTime)));
+      if (introTime >= 1) introStart = undefined;
+    }
+    if (moving) {
+      if (heldPointer === undefined && pose[6] < .001) {
+        speed += (Math.PI/2-speed)*(1-Math.exp(-dt*2.2));
+        angle += speed*dt;
+      }
+      const step = nudge*(1-Math.exp(-dt*6));
+      angle += step;
+      nudge -= step;
+      if (ribbonLength) {
+        ribbonPhase = (ribbonPhase + 70*dt) % ribbonLength;
+        ribbon.setAttribute('startOffset', -ribbonPhase);
+      }
+    } else {
+      angle += nudge;
+      nudge = 0;
+    }
+    const renderState = [...pose,angle,lift];
+    if (lastRender?.every((value,index) => value === renderState[index])) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    lastRender = renderState;
+    if (view) {
+      const {camera,renderer,scene,place,spin,modelHeight} = view;
+      const visibleHeight = 2*Math.tan(camera.fov*degrees/2)*camera.position.z;
+      place.position.set((pose[0]-.5)*visibleHeight*camera.aspect, (.5-pose[1]-lift)*visibleHeight, 0);
+      place.scale.setScalar(pose[2]*visibleHeight/modelHeight);
+      place.rotation.set(pose[4]*degrees,0,pose[3]*degrees);
+      // Take the shortest turn from the hero's current angle to the section pose.
+      const facingDelta = frontAngle-angle;
+      const shortestTurn = Math.atan2(Math.sin(facingDelta),Math.cos(facingDelta));
+      spin.rotation.y = angle + shortestTurn*pose[6] + pose[5]*degrees;
+      renderer.render(scene,camera);
+    } else {
+      fallback.style.left = pose[0]*100 + '%';
+      fallback.style.top = (pose[1]+lift)*100 + '%';
+      fallback.style.height = pose[2]*height + 'px';
+      fallback.style.width = pose[2]*height*1.28 + 'px';
+      fallback.style.rotate = pose[3] + 'deg';
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function showTinFallback() {
+    fallback.src = '/assets/tin-preview.webp';
+    $('#tin-thumb').src = fallback.src;
+    fallback.hidden = false;
+  }
+
+  async function loadTin() {
+    const canvas = $('#gl');
+    const {createTinView} = await import('/assets/tin-view.js');
+    const {THREE,renderer,scene,place,spin,modelHeight} = await createTinView(canvas);
+    const camera = new THREE.PerspectiveCamera(28,width/height,.1,40);
+    camera.position.z = 10;
+    spin.rotation.y = angle;
+    const modelView = {camera,renderer,scene,place,spin,modelHeight};
+    view = modelView;
+    measure();
+    fallback.hidden = true;
+    root.classList.add('webgl');
+    startIntro();
+    canvas.addEventListener('webglcontextlost',(event) => {
+      event.preventDefault();
+      root.classList.remove('webgl');
+      view = undefined;
+      lastRender = undefined;
+      showTinFallback();
+    });
+    canvas.addEventListener('webglcontextrestored',() => {
+      view = modelView;
+      measure();
+      fallback.hidden = true;
+      root.classList.add('webgl');
+    });
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => makeThumbnail(THREE,view));
+    else setTimeout(() => makeThumbnail(THREE,view), 1800);
+  }
+
+  function makeThumbnail(THREE, currentView) {
+    if (!currentView) return;
+    const {scene,place,spin,modelHeight,renderer} = currentView;
+    const pixelRatio = renderer.getPixelRatio();
+    renderer.setPixelRatio(1);
+    renderer.setSize(512,512,false);
+    const camera = new THREE.PerspectiveCamera(33,1,.1,20);
+    camera.position.set(0,1.1,4.2);
+    camera.lookAt(0,0,0);
+    const previousPosition = place.position.clone();
+    const previousRotation = place.rotation.clone();
+    const previousScale = place.scale.clone();
+    const previousAngle = spin.rotation.y;
+    place.position.set(0,0,0);
+    place.rotation.set(.1,0,0);
+    place.scale.setScalar(1.55/modelHeight);
+    spin.rotation.y = frontAngle;
+    renderer.render(scene,camera);
+    $('#tin-thumb').src = renderer.domElement.toDataURL('image/webp',.94);
+    place.position.copy(previousPosition);
+    place.rotation.copy(previousRotation);
+    place.scale.copy(previousScale);
+    spin.rotation.y = previousAngle;
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(width,height,false);
+    lastRender = undefined;
+  }
+  loadTin().catch((error) => {
+    console.warn("Could not render the Butterly GLB.",error);
+    showTinFallback();
+    startIntro();
+  });
+</script>
+</body>
+</html>
